@@ -25,6 +25,7 @@ def in_lich(lich):
 
 def nhap_so_nguyen(thong_bao):
     raw = input(thong_bao).strip()
+
     try:
         return int(raw)
     except ValueError:
@@ -40,91 +41,104 @@ def chay():
         lua_chon = input("Chọn chức năng: ").strip()
 
         try:
-            if lua_chon == "0":
-                print("Đã thoát chương trình.")
-                break
+            match lua_chon:
+                case "0":
+                    print("Đã thoát chương trình.")
+                    break
 
-            elif lua_chon == "1":
-                bien_so = input("Nhập biển số xe: ")
-                pin = input("Nhập phần trăm pin: ")
-                loai, xe = tram.xe_den(bien_so, pin)
-                if loai == "uu_tien":
-                    print(f"Xe {xe} được đưa vào hàng ưu tiên.")
-                else:
-                    print(f"Xe {xe} được đưa vào hàng thường.")
+                case "1":
+                    bien_so = input("Nhập biển số xe: ")
+                    pin = input("Nhập phần trăm pin: ")
 
-            elif lua_chon == "2":
-                xe = tram.goi_xe()
-                if xe is None:
-                    print("Hiện không có xe trong hàng chờ.")
-                else:
-                    print(f"Mời xe {xe} vào trạm sạc.")
+                    loai, xe = tram.xe_den(bien_so, pin)
 
-            elif lua_chon == "3":
-                bien_so = input("Nhập biển số xe cần rời hàng: ")
-                if tram.roi_hang(bien_so):
-                    print("Đã xóa xe khỏi hàng chờ.")
-                else:
-                    print("Không tìm thấy xe trong hàng chờ.")
+                    if loai == "uu_tien":
+                        print(f"Xe {xe} được đưa vào hàng ưu tiên.")
+                    else:
+                        print(f"Xe {xe} được đưa vào hàng thường.")
 
-            elif lua_chon == "4":
-                print("Hàng ưu tiên:", tram.hang_uu_tien.to_list())
-                print("Hàng thường:", tram.hang_thuong.to_list())
-                print("5 xe gần đây:", list(tram.gan_day))
+                case "2":
+                    xe = tram.goi_xe()
 
-            elif lua_chon == "5":
-                bien_so = chuan_hoa_bien_so(input("Nhập biển số xe: "))
-                lich.dat_lich(bien_so)
-                print(f"Đã đặt lịch sạc cho xe {bien_so}.")
-                in_lich(lich)
+                    if xe is None:
+                        print("Hiện không có xe trong hàng chờ.")
+                    else:
+                        print(f"Mời xe {xe} vào trạm sạc.")
 
-            elif lua_chon == "6":
-                bien_so = chuan_hoa_bien_so(input("Nhập biển số xe cần hủy: "))
-                if lich.huy_lich(bien_so):
-                    print(f"Đã hủy lịch sạc của xe {bien_so}.")
-                else:
-                    print("Lỗi: Không có lịch của xe này.")
+                case "3":
+                    bien_so = input("Nhập biển số xe cần rời hàng: ")
+
+                    if tram.roi_hang(bien_so):
+                        print("Đã xóa xe khỏi hàng chờ.")
+                    else:
+                        print("Không tìm thấy xe trong hàng chờ.")
+
+                case "4":
+                    print("Hàng ưu tiên:", tram.hang_uu_tien.to_list())
+                    print("Hàng thường:", tram.hang_thuong.to_list())
+                    print("5 xe gần đây:", list(tram.gan_day))
+
+                case "5":
+                    bien_so = chuan_hoa_bien_so(input("Nhập biển số xe: "))
+                    lich.dat_lich(bien_so)
+
+                    print(f"Đã đặt lịch sạc cho xe {bien_so}.")
                     in_lich(lich)
 
-            elif lua_chon == "7":
-                xe = lich.hoan_tac()
-                if xe is None:
-                    print("Không có thao tác để hoàn tác.")
-                else:
-                    print(f"Đã hoàn tác thao tác với xe {xe}.")
-                in_lich(lich)
+                case "6":
+                    bien_so = chuan_hoa_bien_so(
+                        input("Nhập biển số xe cần hủy: ")
+                    )
 
-            elif lua_chon == "8":
-                xe = lich.lam_lai()
-                if xe is None:
-                    print("Không có thao tác để làm lại.")
-                else:
-                    print(f"Đã làm lại thao tác với xe {xe}.")
-                in_lich(lich)
+                    if lich.huy_lich(bien_so):
+                        print(f"Đã hủy lịch sạc của xe {bien_so}.")
+                    else:
+                        print("Lỗi: Không có lịch của xe này.")
+                        in_lich(lich)
 
-            elif lua_chon == "9":
-                raw = input("Nhập số kWh đã sạc: ").strip()
-                try:
-                    kwh = int(raw)
-                    if str(kwh) != raw or not 1 <= kwh <= 200:
-                        raise ValueError
-                except ValueError:
-                    raise ValueError("Số kWh phải là số nguyên từ 1 đến 200")
-                so_tien = tien_sac(kwh)
-                print(f"Tiền sạc: {dinh_dang_tien(so_tien)} đồng")
+                case "7":
+                    xe = lich.hoan_tac()
 
-            elif lua_chon == "10":
-                cac_n = [1000, 5000, 10000]
-                print("n | list.pop(0) ms | LinkedQueue ms | deque.popleft ms")
-                for dong in do_goi_het(cac_n):
-                    print(*dong, sep=" | ")
+                    if xe is None:
+                        print("Không có thao tác để hoàn tác.")
+                    else:
+                        print(f"Đã hoàn tác thao tác với xe {xe}.")
 
-            else:
-                print("Lựa chọn không hợp lệ. Vui lòng chọn lại.")
+                    in_lich(lich)
 
-        except ValueError as loi:
-            print(f"Lỗi: {loi}")
-        except IndexError as loi:
+                case "8":
+                    xe = lich.lam_lai()
+
+                    if xe is None:
+                        print("Không có thao tác để làm lại.")
+                    else:
+                        print(f"Đã làm lại thao tác với xe {xe}.")
+
+                    in_lich(lich)
+
+                case "9":
+                    kwh = nhap_so_nguyen("Nhập số kWh đã sạc: ")
+
+                    if not 1 <= kwh <= 200:
+                        raise ValueError(
+                            "Số kWh phải là số nguyên từ 1 đến 200"
+                        )
+
+                    so_tien = tien_sac(kwh)
+                    print(f"Tiền sạc: {dinh_dang_tien(so_tien)} đồng")
+
+                case "10":
+                    cac_n = [1000, 5000, 10000]
+
+                    print("n | list.pop(0) ms | LinkedQueue ms | deque.popleft ms")
+
+                    for dong in do_goi_het(cac_n):
+                        print(*dong, sep=" | ")
+
+                case _:
+                    print("Lựa chọn không hợp lệ. Vui lòng chọn lại.")
+
+        except (ValueError, IndexError) as loi:
             print(f"Lỗi: {loi}")
 
         print()
